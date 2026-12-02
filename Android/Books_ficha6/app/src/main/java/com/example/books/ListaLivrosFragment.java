@@ -107,7 +107,7 @@ public class ListaLivrosFragment extends Fragment implements OnLivroClickListene
     public void onLivroClick(Livro livro) {
         Intent intent = new Intent(requireContext(), DetalhesLivroActivity.class);
         intent.putExtra(DetalhesLivroActivity.ID_LIVRO, livro.getId()); // com id = editar
-        startActivity(intent);//startActivityForResult(intent, DetalhesLivroActivity.EDITAR); // 9.3 (antes: startActivity)
+        startActivityForResult(intent, EDITAR);
     }
 
     // 6.3 Chamado pelo adaptador quando se clica num livro
@@ -126,19 +126,14 @@ public class ListaLivrosFragment extends Fragment implements OnLivroClickListene
     // 9.3 Chamado quando a DetalhesLivroActivity fecha com setResult(...)
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode == Activity.RESULT_OK && data != null) {   // só se a operação correu bem
-            adaptador.atualizarLista(SingletonGestorLivros.getInstance().getLivros()); // 9.2 atualiza a lista
-
-            int operacao = data.getIntExtra(DetalhesLivroActivity.OPERACAO, 0); // o que foi feito
-            if (operacao == DetalhesLivroActivity.ADICIONAR) {
-                Toast.makeText(requireContext(), R.string.msg_livro_adicionado, Toast.LENGTH_SHORT).show();
-            } else if (operacao == DetalhesLivroActivity.EDITAR) {
-                Toast.makeText(requireContext(), R.string.msg_livro_editado, Toast.LENGTH_SHORT).show();
-            } else if (operacao == DetalhesLivroActivity.REMOVER) {
-                Toast.makeText(requireContext(), R.string.msg_livro_removido, Toast.LENGTH_SHORT).show();
+        if (requestCode == CRIAR || requestCode == EDITAR) {   // é uma resposta nossa?
+            if (resultCode == Activity.RESULT_OK) {            // correu bem?
+                ArrayList<Livro> livros = SingletonGestorLivros.getInstance().getLivros(); // lista atualizada
+                adaptador.atualizarLista(livros);              // atualiza a RecyclerView (não se cria outro adaptador)
+                Toast.makeText(getContext(), "Livro Modificado com Sucesso", Toast.LENGTH_SHORT).show();
             }
         }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override

@@ -53,7 +53,7 @@ public class GrelhaLivrosFragment extends Fragment implements OnLivroClickListen
             @Override
             public void onClick(View v){
                 Intent intent = new Intent(requireContext(), DetalhesLivroActivity.class); //Sem id = adicionar
-                startActivityForResult(intent, DetalhesLivroActivity.ADICIONAR);
+                startActivityForResult(intent, CRIAR);
             }
         });
     }
@@ -62,7 +62,7 @@ public class GrelhaLivrosFragment extends Fragment implements OnLivroClickListen
     public void onLivroClick(Livro livro) {             // igual à lista: abre os detalhes
         Intent intent = new Intent(requireContext(), DetalhesLivroActivity.class);
         intent.putExtra(DetalhesLivroActivity.ID_LIVRO, livro.getId());
-        startActivity(intent);
+        startActivityForResult(intent, EDITAR);
     }
 
     @Override
