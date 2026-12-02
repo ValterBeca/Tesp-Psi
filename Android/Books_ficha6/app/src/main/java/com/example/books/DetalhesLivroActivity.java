@@ -21,12 +21,10 @@ import com.example.books.modelo.SingletonGestorLivros;
 public class DetalhesLivroActivity extends AppCompatActivity {
 
     public static final String ID_LIVRO = "ID_LIVRO";  // chave do id do livro (Ficha 5)
-    public static final String OPERACAO = "OPERACAO";  // 9.2 chave do resultado: o que foi feito
+
 
     // 9.3 Códigos das operações (usados no startActivityForResult e no resultado)
-    public static final int ADICIONAR = 1;
-    public static final int EDITAR = 2;
-    public static final int REMOVER = 3;
+
 
     private ActivityDetalhesLivroBinding binding;
     private Livro livro;                                // null = modo ADICIONAR; preenchido = modo EDITAR
@@ -88,14 +86,16 @@ public class DetalhesLivroActivity extends AppCompatActivity {
         if (livro == null) {                            // ADICIONAR
             Livro novo = new Livro(R.drawable.logo_ulo, ano, titulo, autor, serie); // id automático (passo 7)
             SingletonGestorLivros.getInstance().adicionarLivro(novo);
-            terminar(ADICIONAR);
+            setResult(RESULT_OK);
+            finish();
         } else {                                        // EDITAR
             livro.setTitulo(titulo);
             livro.setSerie(serie);
             livro.setAutor(autor);
             livro.setAno(ano);
             SingletonGestorLivros.getInstance().editarLivro(livro);
-            terminar(EDITAR);
+            setResult(RESULT_OK);
+            finish();
         }
     }
 
