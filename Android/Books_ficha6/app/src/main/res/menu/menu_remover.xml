@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 6.1 Caixote do lixo na ActionBar dos detalhes -->
+    <item
+        android:id="@+id/itemRemover"
+        android:icon="@drawable/ic_action_remover"
+        android:title="@string/menu_remover"
+        app:showAsAction="ifRoom" />
+    <!-- ifRoom: aparece na barra se houver espaço, senão vai para os 3 pontinhos -->
+</menu>
