@@ -1,13 +1,21 @@
 package com.example.books;                              // package da app
 
+import static com.google.android.material.snackbar.Snackbar.LENGTH_SHORT;
+import static com.google.android.material.snackbar.Snackbar.make;
+
 import android.app.Activity;
 import android.content.Intent;                          // 8.2 abrir a DetalhesLivroActivity
 import android.os.Bundle;                               // estado do fragmento
 import android.view.LayoutInflater;                     // "insufla" o XML
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;                               // View devolvida pelo onCreateView
 import android.view.ViewGroup;                          // contentor do fragmento
-import android.widget.Toast;                            // 6.4 Toast com o título
+import android.widget.SearchView;       // tem de ser android.widget, igual ao menu_pesquisa.xml
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;                  // classe base dos fragmentos
 import androidx.recyclerview.widget.LinearLayoutManager; // 6.2 linhas umas por baixo das outras
 
@@ -17,18 +25,11 @@ import com.example.books.databinding.FragmentListaLivrosBinding; // gerada a par
 import com.example.books.modelo.Livro;                  // classe Livro
 import com.example.books.modelo.SingletonGestorLivros;  // Singleton
 
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import android.widget.SearchView;       // tem de ser android.widget, igual ao menu_pesquisa.xml
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
 import java.util.ArrayList;                             // lista de livros
 
 // 6.3 "implements OnLivroClickListener": o fragmento é o listener dos cliques
 public class ListaLivrosFragment extends Fragment implements OnLivroClickListener {
-    private static final int CRIAR = 10;   // código do pedido: criar livro novo (FAB +)
+    private static final int ADICIONAR = 10;   // código do pedido: criar livro novo (FAB +)
     private static final int EDITAR = 20;  // código do pedido: editar/remover um livro (clique na lista)
 
     private FragmentListaLivrosBinding binding;         // acesso às Views sem findViewById
@@ -57,13 +58,17 @@ public class ListaLivrosFragment extends Fragment implements OnLivroClickListene
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState){
-        super.onViewCreated(view, savedInstanceState);
+        // 12.1 Ao puxar a lista para baixo: volta a carregar os livros do Singleton
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            adaptador.atualizarLista(SingletonGestorLivros.getInstance().getLivros());
+            binding.swipeRefresh.setRefreshing(false);  // esconde a rodinha de carregamento
+        });
 
         binding.fabLista.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View v){
                 Intent intent = new Intent(requireContext(), DetalhesLivroActivity.class); //Sem id = adicionar
-                startActivityForResult(intent, DetalhesLivroActivity.ADICIONAR); //9.3 (antes: startActivity
+                startActivityForResult(intent, ADICIONAR); //9.3 (antes: startActivity
             }
         });
     }
@@ -126,11 +131,11 @@ public class ListaLivrosFragment extends Fragment implements OnLivroClickListene
     // 9.3 Chamado quando a DetalhesLivroActivity fecha com setResult(...)
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (requestCode == CRIAR || requestCode == EDITAR) {   // é uma resposta nossa?
+        if (requestCode == ADICIONAR || requestCode == EDITAR) {   // é uma resposta nossa?
             if (resultCode == Activity.RESULT_OK) {            // correu bem?
                 ArrayList<Livro> livros = SingletonGestorLivros.getInstance().getLivros(); // lista atualizada
                 adaptador.atualizarLista(livros);              // atualiza a RecyclerView (não se cria outro adaptador)
-                Toast.makeText(getContext(), "Livro Modificado com Sucesso", Toast.LENGTH_SHORT).show();
+                make(binding.getRoot(),"Livro Modificado com Sucesso", LENGTH_SHORT).show();
             }
         }
         super.onActivityResult(requestCode, resultCode, data);

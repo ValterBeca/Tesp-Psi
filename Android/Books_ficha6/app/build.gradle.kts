@@ -36,6 +36,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0") //Ficha 5: RecyclerView
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)

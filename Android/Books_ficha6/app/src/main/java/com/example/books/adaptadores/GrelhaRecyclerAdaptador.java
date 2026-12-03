@@ -15,7 +15,7 @@ import java.util.ArrayList;
 // 9.1 Adaptador próprio para a grelha
 public class GrelhaRecyclerAdaptador extends RecyclerView.Adapter<GrelhaRecyclerAdaptador.ItemViewHolder> {
 
-    private final ArrayList<Livro> listaLivros;         // livros a mostrar
+    private ArrayList<Livro> listaLivros;         // livros a mostrar
     private final OnLivroClickListener listener;        // a mesma interface da lista
 
     public GrelhaRecyclerAdaptador(ArrayList<Livro> listaLivros, OnLivroClickListener listener) {
@@ -38,7 +38,13 @@ public class GrelhaRecyclerAdaptador extends RecyclerView.Adapter<GrelhaRecycler
 
     @Override
     public int getItemCount() {
+
         return listaLivros.size();
+    }
+
+    public void atualizarLista(ArrayList<Livro> novaLista){
+        this.listaLivros = novaLista;
+        notifyDataSetChanged();                 // avisa a RecyclerView: "os dados mudaram"
     }
 
     public class ItemViewHolder extends RecyclerView.ViewHolder {

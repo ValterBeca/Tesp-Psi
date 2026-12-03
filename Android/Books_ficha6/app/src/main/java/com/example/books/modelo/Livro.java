@@ -12,8 +12,8 @@ public class Livro {                                    // classe que representa
     private static int autoIncrementId = 1;             // 7.1 contador PARTILHADO por todos os livros (static)
 
     // 5.3 Construtor que recebe todos os atributos
-    public Livro( int capa, int ano, String titulo, String autor, String serie) {
-        this.id = autoIncrementId++;                                   // "this.id" é o atributo; "id" é o parâmetro
+    public Livro(int capa, int ano, String titulo, String autor, String serie) {
+        this.id = autoIncrementId++;                    // "this.id" é o atributo; "id" é o parâmetro
         this.titulo = titulo;                           // guarda o título
         this.serie = serie;                             // guarda a série
         this.autor = autor;                             // guarda o autor

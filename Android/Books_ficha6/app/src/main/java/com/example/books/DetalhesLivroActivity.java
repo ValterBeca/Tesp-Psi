@@ -5,6 +5,7 @@ import android.content.Intent;                          // 9.3 Intent com o resu
 import android.os.Bundle;
 import android.view.Menu;                               // 6.2 menu_remover
 import android.view.MenuItem;                           // 10.2 item clicado
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -17,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.books.databinding.ActivityDetalhesLivroBinding;
 import com.example.books.modelo.Livro;
 import com.example.books.modelo.SingletonGestorLivros;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class DetalhesLivroActivity extends AppCompatActivity {
 
@@ -28,7 +30,7 @@ public class DetalhesLivroActivity extends AppCompatActivity {
 
     private ActivityDetalhesLivroBinding binding;
     private Livro livro;                                // null = modo ADICIONAR; preenchido = modo EDITAR
-
+    private String titulo, serie, autor, ano;            // valores lidos das caixas de texto
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -58,7 +60,7 @@ public class DetalhesLivroActivity extends AppCompatActivity {
         }
 
         binding.fabGuardar.setOnClickListener(v -> guardarLivro()); // 9.1 clique no botão
-    }
+            }
 
     private void carregarLivro(Livro livro) {           // igual à Ficha 5
         setTitle(getString(R.string.titulo_detalhes, livro.getTitulo()));
@@ -69,7 +71,80 @@ public class DetalhesLivroActivity extends AppCompatActivity {
         binding.etAno.setText(String.valueOf(livro.getAno()));
     }
 
-    // 9.1 Adiciona (livro == null) ou grava as alterações (livro != null)
+    // 9.1 Lê as caixas de texto e diz se os dados são válidos
+    private boolean isLivroValido() {
+        titulo = binding.etTitulo.getText().toString();
+        serie = binding.etSerie.getText().toString();
+        autor = binding.etAutor.getText().toString();
+        ano = binding.etAno.getText().toString();
+        // pelo menos 3 letras em cada texto e o ano com exatamente 4 dígitos
+        if (titulo.length() < 3 || serie.length() < 3 || autor.length() < 3 || ano.length() != 4)
+            return false;                               // algum campo está mal
+        return true;                                    // está tudo bem
+    }
+
+    // 9.1 Cria (livro == null) ou grava as alterações (livro != null)
+    private void guardarLivro() {
+        if (!isLivroValido()) {                         // ! = "não": se os dados NÃO forem válidos...
+            Toast.makeText(this, "Dados Incorrectos", Toast.LENGTH_SHORT).show();
+            return;                                     // ...pára aqui e não guarda nada
+        }
+
+        if (livro != null) {                            // EDITAR: muda o livro que já existe
+            livro.setTitulo(titulo);
+            livro.setSerie(serie);
+            livro.setAutor(autor);
+            livro.setAno(Integer.parseInt(ano));        // texto → número
+            SingletonGestorLivros.getInstance().editarLivro(livro);
+        } else {                                        // CRIAR: livro novo (o id é automático, passo 7)
+            livro = new Livro(R.drawable.logo_ulo, Integer.parseInt(ano), titulo, autor, serie);
+            SingletonGestorLivros.getInstance().adicionarLivro(livro);
+        }
+
+        setResult(RESULT_OK);                           // 9.3 avisa o fragmento que correu bem
+        finish();                                       // fecha e volta à lista → chama o onActivityResult
+    }
+
+    // 6.2 + 10.1 O menu Remover só aparece no modo EDITAR
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        if (livro != null) {
+            getMenuInflater().inflate(R.menu.menu_remover, menu);
+        }
+        return super.onCreateOptionsMenu(menu);
+    }
+
+    // 10.2 Qual item do menu foi clicado
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.itemRemover) {
+            dialogRemover();                            // 10.3 pede confirmação primeiro
+            return true;
+        }
+        return super.onOptionsItemSelected(item);       // ex.: a seta ← continua a funcionar
+    }
+
+    // 10.3 AlertDialog: "Tem a certeza?"
+    private void dialogRemover() {
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                builder.setTitle(R.string.dialog_remover_titulo);
+                builder.setMessage(R.string.dialog_remover_msg);
+                //builder.setIcon(android.R.drawable.ic_dialog_alert)       // ícone de aviso do Android
+                builder.setPositiveButton("Sim", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int i) {
+                        SingletonGestorLivros.getInstance().removerLivro(livro.getId()); // remove
+                        setResult(RESULT_OK);              // volta à lista com o resultado
+                        finish();
+                    }
+                });
+                builder.setNegativeButton("Não", null);     // null = só fecha a janela
+                builder.show();
+            }
+
+
+
+    /*// 9.1 Adiciona (livro == null) ou grava as alterações (livro != null)
     private void guardarLivro() {
         String titulo = binding.etTitulo.getText().toString().trim(); // trim: tira espaços no início e no fim
         String serie = binding.etSerie.getText().toString().trim();
@@ -96,51 +171,5 @@ public class DetalhesLivroActivity extends AppCompatActivity {
             SingletonGestorLivros.getInstance().editarLivro(livro);
             setResult(RESULT_OK);
             finish();
-        }
-    }
-
-    // 9.3 Devolve o resultado ao fragmento e fecha este ecrã
-    private void terminar(int operacao) {
-        Intent resultado = new Intent();
-        resultado.putExtra(OPERACAO, operacao);         // diz ao fragmento o que foi feito
-        setResult(RESULT_OK, resultado);                // RESULT_OK = correu bem
-        finish();                                       // fecha e volta à lista → chama o onActivityResult
-    }
-
-    // 6.2 + 10.1 O menu Remover só aparece no modo EDITAR
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        if (livro != null) {
-            getMenuInflater().inflate(R.menu.menu_remover, menu);
-            return true;
-        }
-        return super.onCreateOptionsMenu(menu);
-    }
-
-    // 10.2 Qual item do menu foi clicado
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.itemRemover) {
-            dialogRemover();                            // 10.3 pede confirmação primeiro
-            return true;
-        }
-        return super.onOptionsItemSelected(item);       // ex.: a seta ← continua a funcionar
-    }
-
-    // 10.3 AlertDialog: "Tem a certeza?"
-    private void dialogRemover() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.dialog_remover_titulo)
-                .setMessage(R.string.dialog_remover_msg)
-                .setIcon(android.R.drawable.ic_dialog_alert)       // ícone de aviso do Android
-                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        SingletonGestorLivros.getInstance().removerLivro(livro.getId()); // remove
-                        terminar(REMOVER);              // volta à lista com o resultado
-                    }
-                })
-                .setNegativeButton(android.R.string.no, null)     // null = só fecha a janela
-                .show();
-    }
+        }*/
 }

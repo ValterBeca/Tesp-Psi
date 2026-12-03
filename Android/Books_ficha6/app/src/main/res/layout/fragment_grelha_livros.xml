@@ -6,12 +6,20 @@
     android:layout_height="match_parent"
     tools:context=".GrelhaLivrosFragment">
 
+
+    <!-- 12.1 Puxar a lista para baixo → atualiza -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvGrelha"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="4dp"
         tools:listitem="@layout/item_grelha_livro" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabGrelha"
