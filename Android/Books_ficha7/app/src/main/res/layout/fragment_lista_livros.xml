@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.1 CoordinatorLayout: deixa o FAB ficar POR CIMA da lista -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ListaLivrosFragment">
+
+    <!-- 12.1 Puxar a lista para baixo → atualiza -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <!-- A lista (igual à Ficha 5) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvLivros"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:listitem="@layout/item_lista_livro" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- 3.1 Botão + no canto inferior direito -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabLista"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:backgroundTint="@color/colorPrimary"
+        android:contentDescription="@string/desc_adicionar"
+        android:focusable="true"
+        android:src="@drawable/ic_action_adicionar"
+        app:tint="@color/white" />
+    <!-- layout_gravity bottom|end: em baixo à direita; app:tint: cor do ícone -->
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

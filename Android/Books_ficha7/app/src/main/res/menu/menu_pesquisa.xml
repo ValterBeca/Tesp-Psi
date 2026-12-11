@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 4.2 Lupa na Toolbar; ao clicar abre uma caixa de pesquisa (SearchView) -->
+    <item
+        android:id="@+id/itemPesquisa"
+        android:icon="@drawable/ic_action_pesquisar"
+        android:title="@string/menu_pesquisa"
+        app:actionViewClass="android.widget.SearchView"
+        app:showAsAction="always" />
+    <!-- actionViewClass: o item transforma-se numa caixa de texto de pesquisa -->
+    <!-- showAsAction always: aparece sempre na Toolbar (não fica escondido nos 3 pontinhos) -->
+</menu>
